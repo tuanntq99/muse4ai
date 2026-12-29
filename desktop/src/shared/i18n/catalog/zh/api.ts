@@ -92,6 +92,7 @@ export default {
   "Không có chuỗi kéo dài này trong các lượt của khoá": "在此密钥的任务中未找到此延长链",
   "Lượt đang chờ người dùng xem trong Muse4AI — chỉ xử lý được trong app": "此任务需要在 Muse4AI 中由用户查看——只能在应用内处理",
   "Lượt đã kết thúc ({state}) — không huỷ được": "此任务已结束（{state}）——无法取消",
+  "Lượt không cần kiểm lại ({state})": "此任务无需重新检查（{state}）",
   "Tệp “{filename}” không phải {toUpperCase} hợp lệ: {message}": "文件“{filename}”不是有效的 {toUpperCase}：{message}",
   "Chỉ nhận PNG, JPEG, WEBP, MP4 hoặc tài liệu CSV, TXT, MD, JSON, PDF": "只接受 PNG、JPEG、WEBP、MP4，或 CSV、TXT、MD、JSON、PDF 文档",
   "Không có tệp này trong các lượt của khoá": "在此密钥的任务中未找到此文件",

@@ -86,6 +86,7 @@ export default {
   "Không có chuỗi kéo dài này trong các lượt của khoá": "سلسلة التمديد غير موجودة في مهام هذا المفتاح",
   "Lượt đang chờ người dùng xem trong Muse4AI — chỉ xử lý được trong app": "تحتاج هذه المهمة إلى مراجعة المستخدم في Muse4AI — لا يمكن معالجتها إلا في التطبيق",
   "Lượt đã kết thúc ({state}) — không huỷ được": "انتهت هذه المهمة ({state}) — لا يمكن إلغاؤها",
+  "Lượt không cần kiểm lại ({state})": "لا تحتاج هذه المهمة إلى إعادة تحقق ({state})",
   "Tệp “{filename}” không phải {toUpperCase} hợp lệ: {message}": "الملف «{filename}» ليس {toUpperCase} صالحًا: {message}",
   "Chỉ nhận PNG, JPEG, WEBP, MP4 hoặc tài liệu CSV, TXT, MD, JSON, PDF": "لا تُقبل إلا مستندات PNG وJPEG وWEBP وMP4 أو CSV وTXT وMD وJSON وPDF",
   "Không có tệp này trong các lượt của khoá": "الملف غير موجود في مهام هذا المفتاح",

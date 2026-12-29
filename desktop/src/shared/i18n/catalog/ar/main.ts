@@ -244,6 +244,8 @@ export default {
   "Lượt không cần xem lại": "لا تحتاج المهمة إلى مراجعة",
   "Không có mã lượt Vibes để kiểm lại": "لا يوجد معرّف مهمة Vibes لإعادة التحقق",
   "Không có liên kết tới lượt bên Muse để nhập lại": "لا يوجد رابط بمهمة Muse لإعادة الاستيراد",
+  "Muse hẹn gửi tệp sau nhưng chưa thấy tệp — kiểm lại sau ít phút": "وعد Muse بإرسال الملف لاحقًا لكنه لم يصل بعد — تحقق مجددًا بعد بضع دقائق",
+  "Hội thoại đã có tin nhắn mới hơn — hãy nhắn tiếp để nhận tệp": "في المحادثة رسالة أحدث — أرسل رسالة أخرى للحصول على الملف",
   "Không còn lượt này": "لم تعد هذه المهمة متاحة",
   "Lô {date}": "دفعة {date}",
   "Không còn lô này": "لم تعد هذه الدفعة متاحة",

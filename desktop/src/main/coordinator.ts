@@ -2130,7 +2130,12 @@ export class Coordinator {
       this.requestSchedule();
       return out;
     }
-    if (!j.remoteRef || !j.accountId) throw new CommandError(j.site === "vibes" ? "Không có mã lượt Vibes để kiểm lại" : "Không có liên kết tới lượt bên Muse để nhập lại", "state");
+    // A direct-channel turn is matched by its place in the conversation: once something newer was sent, only the answer
+    // to that newer message can bring the file.
+    if (j.remoteSessionId && j.conversationId && this.repo.jobsForConversation(j.conversationId).some((x) => x.seq > j.seq && !!x.submitIntentAt)) {
+      throw new CommandError("Hội thoại đã có tin nhắn mới hơn — hãy nhắn tiếp để nhận tệp", "state");
+    }
+    if ((!j.remoteRef && !j.remoteSessionId) || !j.accountId) throw new CommandError(j.site === "vibes" ? "Không có mã lượt Vibes để kiểm lại" : "Không có liên kết tới lượt bên Muse để nhập lại", "state");
     const out = this.setJob(j, "downloading", { errorClass: null, errorMessage: null });
     this.requestSchedule();
     return out;

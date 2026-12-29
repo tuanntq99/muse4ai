@@ -92,6 +92,7 @@ export default {
   "Không có chuỗi kéo dài này trong các lượt của khoá": "Extend chain not found in this key's jobs",
   "Lượt đang chờ người dùng xem trong Muse4AI — chỉ xử lý được trong app": "This job needs user review in Muse4AI — it can only be handled in the app",
   "Lượt đã kết thúc ({state}) — không huỷ được": "This job has ended ({state}) — cannot cancel",
+  "Lượt không cần kiểm lại ({state})": "This job does not need a recheck ({state})",
   "Tệp “{filename}” không phải {toUpperCase} hợp lệ: {message}": "File “{filename}” is not valid {toUpperCase}: {message}",
   "Chỉ nhận PNG, JPEG, WEBP, MP4 hoặc tài liệu CSV, TXT, MD, JSON, PDF": "Only PNG, JPEG, WEBP, MP4 or CSV, TXT, MD, JSON, PDF documents are accepted",
   "Không có tệp này trong các lượt của khoá": "File not found in this key's jobs",

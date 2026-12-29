@@ -94,6 +94,7 @@ const ROUTES: Route[] = [
   { template: "/v1/status", methods: ["GET"], auth: "key", match: /^\/v1\/status$/ },
   { template: "/v1/jobs", methods: ["GET", "POST"], auth: "key", match: /^\/v1\/jobs$/ },
   { template: "/v1/jobs/{id}", methods: ["GET"], auth: "key", match: /^\/v1\/jobs\/([^/]+)$/ },
+  { template: "/v1/jobs/{id}/recheck", methods: ["POST"], auth: "key", match: /^\/v1\/jobs\/([^/]+)\/recheck$/ },
   { template: "/v1/jobs/{id}/cancel", methods: ["POST"], auth: "key", match: /^\/v1\/jobs\/([^/]+)\/cancel$/ },
   { template: "/v1/references", methods: ["POST"], auth: "key", match: /^\/v1\/references$/ },
   // Build 4.1 AC-CLN-01 — an agent moves one of its own outputs to the OS trash.
@@ -366,6 +367,10 @@ export class ApiServer {
           gone.dispose();
         }
       }
+      case "/v1/jobs/{id}/recheck":
+        this.take(key!, "read");
+        await this.drain(req, API_JSON_MAX_BYTES);
+        return this.json(res, 200, this.d.service.recheck(key!, id, base));
       case "/v1/jobs/{id}/cancel":
         this.take(key!, "read");
         await this.drain(req, API_JSON_MAX_BYTES);

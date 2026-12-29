@@ -95,6 +95,28 @@ export function classifyMuseReply(text: string): MuseReplyClass {
   return "unknown";
 }
 
+/** Muse says the file will come later (live 29/12: “I'll send the finished MP4 here as soon as it's ready.”). */
+const DELIVER_LATER =
+  /\bI(?:['’]ll| will)\s+(?:\w+\s+){0,2}?(?:send|post|attach|share|deliver|drop)\b|\b(?:still|currently|now)\s+(?:running|rendering|generating|processing)\b|\bsẽ\s+(?:gửi|đính kèm|đăng|trả)|\b(?:vẫn đang|đang)\s+(?:chạy|tạo|dựng|xử lý)/iu;
+/** …but only after the user answers something: that is a question, not a promise. */
+const WAITS_FOR_USER = /\b(?:once|when|if|after)\s+you\b|\blet me know\b|\bkhi (?:bạn|anh|chị)\b|\bnếu (?:bạn|anh|chị)\b/iu;
+/** Muse says this attempt gave nothing. */
+const GAVE_UP =
+  /\b(?:is|are|was|were)(?:n['’]t| not)\s+(?:available|able|possible|supported)\b|\b(?:could|can|did|was)(?:n['’]t| not)\s+(?:be\s+)?(?:able to\s+)?(?:finish|complete|create|generate|make|produce|render|get)|\bcannot\b|\bunable to\b|\bno (?:mp4|video|file|clip)\b|\bfailed\b|\bkhông (?:thể|tạo được|khả dụng)/iu;
+
+/**
+ * True when a finished reply without its file still promises one. Muse joins several messages into one turn, in either
+ * order (failed → resubmitted, or promised → not available), so the last sentence of either sort decides.
+ */
+export function museWillDeliverLater(text: string): boolean {
+  let last = false;
+  for (const line of String(text ?? "").split(/\n+|(?<=[.!?])\s+/)) {
+    if (DELIVER_LATER.test(line) && !WAITS_FOR_USER.test(line)) last = true;
+    else if (GAVE_UP.test(line)) last = false;
+  }
+  return last;
+}
+
 /** Muse picks the mode from the message itself (no mode buttons). */
 export function buildMessage(kind: JobKind, mode: JobMode, prompt: string, referenceMedia?: "image" | "video"): string {
   if (kind === "video" && mode === "reference" && referenceMedia === "video") return `Edit the attached video according to this request and return the edited MP4 video, not a still image. Use the uploaded video as the source, not a newly imagined scene: ${prompt}`;

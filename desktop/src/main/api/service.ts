@@ -640,6 +640,20 @@ export class ApiService {
     }
   }
 
+  // ---------------------------------------------------------------- recheck
+  /** POST /v1/jobs/{id}/recheck — reads the same Muse turn again for its result. Nothing is sent to Muse. */
+  recheck(ctx: KeyCtx, jobId: string, base: string): ApiJob {
+    this.requireScope(ctx, "generate");
+    const j = this.own(ctx, jobId);
+    if (j.state !== "needs_review") throw new ApiError(409, "job_not_recheckable", `Lượt không cần kiểm lại (${apiStatus(j.state)})`);
+    try {
+      return this.view(this.d.coord.resolveReview(jobId, "import"), base, ctx.id);
+    } catch (e) {
+      if (e instanceof CommandError) throw new ApiError(409, "job_not_recheckable", e.message);
+      throw e;
+    }
+  }
+
   // ---------------------------------------------------------------- trash an own output (Build 4.1 AC-CLN-01…08)
   /** One in-flight move per asset, so two calls at once make one trip to the OS trash (AC-CLN-02). */
   private trashing = new Map<string, Promise<boolean>>();

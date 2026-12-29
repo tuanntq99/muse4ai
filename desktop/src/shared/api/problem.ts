@@ -18,6 +18,7 @@ export type ApiErrorCode =
   | "queue_full"
   | "too_many_waits"
   | "job_not_cancellable"
+  | "job_not_recheckable"
   | "source_not_extendable"
   | "conversation_busy"
   | "attachment_limit"
@@ -54,6 +55,7 @@ const TITLES: Record<ApiErrorCode, string> = {
   queue_full: "Too many unfinished jobs",
   too_many_waits: "Too many concurrent waits",
   job_not_cancellable: "Job cannot be cancelled",
+  job_not_recheckable: "Job cannot be rechecked",
   source_not_extendable: "This video cannot be extended",
   conversation_busy: "This conversation is reserved or unresolved",
   attachment_limit: "Too many or too large attachments",

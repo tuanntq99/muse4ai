@@ -244,6 +244,8 @@ export default {
   "Lượt không cần xem lại": "このジョブは確認不要です",
   "Không có mã lượt Vibes để kiểm lại": "再確認する Vibes ジョブ ID がありません",
   "Không có liên kết tới lượt bên Muse để nhập lại": "再インポートする Muse ジョブへのリンクがありません",
+  "Muse hẹn gửi tệp sau nhưng chưa thấy tệp — kiểm lại sau ít phút": "Museは後でファイルを送ると答えましたが、まだ届いていません。数分後にもう一度確認してください",
+  "Hội thoại đã có tin nhắn mới hơn — hãy nhắn tiếp để nhận tệp": "この会話にはより新しいメッセージがあります。ファイルを受け取るには続けてメッセージを送ってください",
   "Không còn lượt này": "このジョブは利用できなくなりました",
   "Lô {date}": "バッチ {date}",
   "Không còn lô này": "このバッチは利用できなくなりました",

@@ -254,6 +254,8 @@ export default {
   "Lượt không cần xem lại": "该任务无需查看",
   "Không có mã lượt Vibes để kiểm lại": "没有可复查的 Vibes 任务 ID",
   "Không có liên kết tới lượt bên Muse để nhập lại": "没有指向 Muse 任务的链接可供重新导入",
+  "Muse hẹn gửi tệp sau nhưng chưa thấy tệp — kiểm lại sau ít phút": "Muse 表示稍后发送文件，但目前还没有 — 请几分钟后再检查",
+  "Hội thoại đã có tin nhắn mới hơn — hãy nhắn tiếp để nhận tệp": "该会话已有更新的消息 — 请继续发消息以获取文件",
   "Không còn lượt này": "此任务已不可用",
   "Lô {date}": "批次 {date}",
   "Không còn lô này": "此批次已不可用",

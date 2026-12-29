@@ -86,6 +86,7 @@ export default {
   "Không có chuỗi kéo dài này trong các lượt của khoá": "このキーのジョブに延長チェーンが見つかりません",
   "Lượt đang chờ người dùng xem trong Muse4AI — chỉ xử lý được trong app": "このジョブはMuse4AIでユーザーによる確認が必要です — アプリ内でのみ処理できます",
   "Lượt đã kết thúc ({state}) — không huỷ được": "このジョブは終了しました（{state}）— キャンセルできません",
+  "Lượt không cần kiểm lại ({state})": "このジョブは再確認の必要がありません（{state}）",
   "Tệp “{filename}” không phải {toUpperCase} hợp lệ: {message}": "ファイル「{filename}」は有効な{toUpperCase}ではありません：{message}",
   "Chỉ nhận PNG, JPEG, WEBP, MP4 hoặc tài liệu CSV, TXT, MD, JSON, PDF": "PNG、JPEG、WEBP、MP4、またはCSV、TXT、MD、JSON、PDF文書のみ受け付けます",
   "Không có tệp này trong các lượt của khoá": "このキーのジョブにファイルが見つかりません",

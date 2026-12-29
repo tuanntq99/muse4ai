@@ -254,6 +254,8 @@ export default {
   "Lượt không cần xem lại": "The job does not need review",
   "Không có mã lượt Vibes để kiểm lại": "No Vibes job ID to recheck",
   "Không có liên kết tới lượt bên Muse để nhập lại": "No link to the Muse job to reimport",
+  "Muse hẹn gửi tệp sau nhưng chưa thấy tệp — kiểm lại sau ít phút": "Muse promised the file for later but it is not there yet — check again in a few minutes",
+  "Hội thoại đã có tin nhắn mới hơn — hãy nhắn tiếp để nhận tệp": "The conversation has a newer message — send another message to get the file",
   "Không còn lượt này": "This job is no longer available",
   "Lô {date}": "Batch {date}",
   "Không còn lô này": "This batch is no longer available",

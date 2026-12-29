@@ -11,7 +11,7 @@ import { AdapterError, sleep, throwIfAborted, AbortedError } from "./adapter/typ
 import { ChannelError, type HttpChannel } from "./adapter/muse/httpChannel";
 import { INLINE_DOC_MAX_BYTES, UploadError } from "../shared/gateway/upload";
 import { classifyGatewaySignal } from "./adapter/muse/httpProtocol";
-import { buildMessage, classifyMuseReply } from "./adapter/muse/selectors";
+import { buildMessage, classifyMuseReply, museWillDeliverLater } from "./adapter/muse/selectors";
 import { buildMuseExtendMessage, museSandboxLocator, MUSE_EXTEND_TIMEOUT_MS } from "../shared/museExtend";
 import type { ExecutionManager } from "./execution";
 import { InvalidMediaError, type MediaStore } from "./media";
@@ -426,6 +426,8 @@ export class HttpJobRunner {
     let streamLostCounted = false;
     // A media turn that looks done without its image/video yet: re-read for up to mediaGraceMs (HTTP_MEDIA_GRACE_MS).
     let mediaWaitSince: number | null = null;
+    // Muse ended its turn but promised the file for later: keep reading, slowly, up to the job's own time limit.
+    let promised = false;
     // A reply with no final answer message (files only, live 01/11): the conversation list must say done on two reads
     // a stable gap apart with the same output, so a list that still shows the previous turn never ends this one.
     let sessionDoneSince: { at: number; sig: string } | null = null;
@@ -433,7 +435,7 @@ export class HttpJobRunner {
     try {
       for (;;) {
         throwIfAborted(signal);
-        const waitMs = mediaWaitSince !== null || sessionDoneSince ? t.stableGapMs : completed ? 0 : lastDone ? t.stableGapMs : t.historyFallbackMs;
+        const waitMs = promised ? t.historyFallbackMs : mediaWaitSince !== null || sessionDoneSince ? t.stableGapMs : completed ? 0 : lastDone ? t.stableGapMs : t.historyFallbackMs;
         if (waitMs > 0) {
           await new Promise<void>((res) => {
             const timer = setTimeout(res, waitMs);
@@ -489,7 +491,10 @@ export class HttpJobRunner {
           if (done) {
             const waitForMedia = kind !== "chat" && turn.status !== "failed" && !wantedMedia(kind, files()).length;
             if (!waitForMedia) return result();
-            mediaWaitSince ??= Date.now();
+            promised = !turn.choices?.length && promisesMedia(turn.assistant?.text ?? "");
+            // The grace period starts only once no promise is open any more.
+            if (promised) mediaWaitSince = Date.now();
+            else mediaWaitSince ??= Date.now();
             if (Date.now() - mediaWaitSince >= t.mediaGraceMs) return result();
           }
           if (!done || prev?.updated !== upd) lastDone = { at: Date.now(), updated: upd };
@@ -542,7 +547,11 @@ export class HttpJobRunner {
     // bytes differ from the outputs this app saved earlier in the same owner-scoped conversation.
     const priorShas = new Set(job.conversationId ? this.o.repo.jobsForConversation(job.conversationId)
       .filter((j) => j.seq < job.seq).flatMap((j) => this.o.repo.assetsForJob(j.id).map((a) => a.sha256)) : []);
-    const candidates = files.filter((f) => !earlier.has(f.path) || priorShas.size > 0)
+    // An image/video job of this conversation that ended without its file: a late file of that turn was never saved, so
+    // Muse handing it over now is the result the user is asking for, not an old attachment.
+    const lostMedia = !!job.conversationId && this.o.repo.jobsForConversation(job.conversationId)
+      .some((j) => j.seq < job.seq && j.kind !== "chat" && this.o.repo.assetsForJob(j.id).length === 0);
+    const candidates = files.filter((f) => !earlier.has(f.path) || priorShas.size > 0 || lostMedia)
       .sort((a, b) => Number(earlier.has(a.path)) - Number(earlier.has(b.path)));
     const { kept, truncated } = limitOutputs(candidates.map((f) => ({ ...f, byteLen: f.byteLen })));
     const shas: string[] = [];
@@ -630,6 +639,8 @@ export class HttpJobRunner {
       const cls = classifyMuseReply(text);
       if (cls === "quota") throw new AdapterError("QUOTA_LIMIT", "Muse báo hết hạn mức", { afterSend: true });
       if (cls === "refused") throw new TurnFailed("CONTENT_REFUSED", text.slice(0, 300) || ERROR_LABEL.CONTENT_REFUSED);
+      // Still being made when the time ran out: a person (or an API recheck) looks again; never “failed”, which invites a resend.
+      if (turn.status !== "failed" && promisesMedia(text)) throw new TurnFailed("UNKNOWN", "Muse hẹn gửi tệp sau nhưng chưa thấy tệp — kiểm lại sau ít phút", true);
       if (cls === "provider_error" || turn.status === "failed") throw new TurnFailed("PROVIDER_ERROR", `Muse gặp lỗi kỹ thuật, chưa tạo được tệp${text ? `: “${text.slice(0, 160)}”` : ""}`);
       if (cls === "media_pending") throw new TurnFailed("UNKNOWN", "Muse báo đã tạo tệp nhưng lượt không có tệp nào", true);
       const other = files.length && job.kind === "video" && files.some((f) => f.mime?.startsWith("image/"));
@@ -728,6 +739,12 @@ function classifyAck(status: number | null, code: string | null, message: string
 }
 
 /** The exact text sent to Muse: chat verbatim (R81); image/video with the same templates as the UI path. */
+/** Quota and policy answers end the turn whatever else they say. */
+function promisesMedia(text: string): boolean {
+  const cls = classifyMuseReply(text);
+  return cls !== "quota" && cls !== "refused" && museWillDeliverLater(text);
+}
+
 /** The image/video files of a media turn (by MIME, else by extension). */
 export function wantedMedia(kind: JobRow["kind"], files: GwFile[]): GwFile[] {
   const want = kind === "video" ? "video/" : "image/";

@@ -256,6 +256,9 @@ export function openApiDocument(version: string, staff = true): Record<string, u
           responses: { "200": { description: "OK", content: { "application/json": { schema: { $ref: "#/components/schemas/Job" } } } }, ...errors(400, 401, 404, 429) },
         },
       },
+      "/v1/jobs/{id}/recheck": {
+        post: { summary: "Read a needs_review job's Muse turn again for its result (nothing is sent to Muse; not after a newer message in the conversation)", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Reading again; poll the job", content: { "application/json": { schema: { $ref: "#/components/schemas/Job" } } } }, ...errors(401, 403, 404, 409, 429) } },
+      },
       "/v1/jobs/{id}/cancel": {
         post: { summary: "Cancel an unfinished job", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: { "200": { description: "Cancelled" }, ...errors(401, 403, 404, 409, 429) } },
       },

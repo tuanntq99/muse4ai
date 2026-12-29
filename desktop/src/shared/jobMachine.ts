@@ -71,11 +71,12 @@ export function isRetryableError(e: ErrorClass | null): boolean {
  */
 export const TASK_TURN_HIDDEN: readonly JobAction[] = ["changeAccount", "retry", "resend", "recreate", "editResend"];
 
-export function allowedActions(state: JobState, ctx: { errorClass?: ErrorClass | null; remoteRef?: string | null; taskTurn?: boolean } = {}): JobAction[] {
+export function allowedActions(state: JobState, ctx: { errorClass?: ErrorClass | null; remoteRef?: string | null; direct?: boolean; taskTurn?: boolean } = {}): JobAction[] {
   let list = ACTIONS[state];
   if (ctx.taskTurn) list = list.filter((a) => !TASK_TURN_HIDDEN.includes(a));
   if (state === "failed" && !isRetryableError(ctx.errorClass ?? null)) list = list.filter((a) => a !== "retry");
-  if (state === "needs_review" && !ctx.remoteRef) list = list.filter((a) => a !== "importFromHistory");
+  // A turn accepted on the direct channel has no page link, but its conversation can be read again.
+  if (state === "needs_review" && !ctx.remoteRef && !ctx.direct) list = list.filter((a) => a !== "importFromHistory");
   return list;
 }
 
